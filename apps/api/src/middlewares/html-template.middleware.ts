@@ -151,7 +151,7 @@ export class HtmlTemplateMiddleware implements NestMiddleware {
       // Skip
       next();
     } else {
-      const indexHtml = interpolate(this.indexHtmlMap[languageCode], {
+      let indexHtml = interpolate(this.indexHtmlMap[languageCode], {
         currentDate,
         languageCode,
         path,
@@ -173,6 +173,19 @@ export class HtmlTemplateMiddleware implements NestMiddleware {
             id: 'slogan'
           })}`
       });
+
+      const isLandingPage = SUPPORTED_LANGUAGE_CODES.some((code) => {
+        return path === `/${code}`;
+      });
+
+      if (!isLandingPage) {
+        // Remove the static boot shell (the early paint of the landing page
+        // hero) for every route except the landing page
+        indexHtml = indexHtml.replace(
+          /<!-- BOOT_SHELL_BEGIN -->[\s\S]*?<!-- BOOT_SHELL_END -->/,
+          ''
+        );
+      }
 
       return response.send(indexHtml);
     }
