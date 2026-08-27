@@ -39,7 +39,6 @@ import { filter } from 'rxjs/operators';
 
 import { GfFooterComponent } from './components/footer/footer.component';
 import { GfHeaderComponent } from './components/header/header.component';
-import { GfHoldingDetailDialogComponent } from './components/holding-detail-dialog/holding-detail-dialog.component';
 import { HoldingDetailDialogResult } from './components/holding-detail-dialog/interfaces/interfaces';
 import { GfAppQueryParams } from './interfaces/interfaces';
 import { ImpersonationStorageService } from './services/impersonation-storage.service';
@@ -280,8 +279,13 @@ export class GfAppComponent implements OnInit {
     this.userService
       .get()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((user) => {
+      .subscribe(async (user) => {
         this.user = user;
+
+        // Load the dialog component lazily so that it stays off the initial
+        // bundle
+        const { GfHoldingDetailDialogComponent } =
+          await import('./components/holding-detail-dialog/holding-detail-dialog.component');
 
         const dialogRef = this.dialog.open(GfHoldingDetailDialogComponent, {
           autoFocus: false,
