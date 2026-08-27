@@ -4,6 +4,7 @@ import { ImpersonationWriteGuard } from '@ghostfolio/api/guards/impersonation-wr
 import { getRedisConnectionOptions } from '@ghostfolio/api/helper/redis.helper';
 import { BullBoardAuthMiddleware } from '@ghostfolio/api/middlewares/bull-board-auth.middleware';
 import { HtmlTemplateMiddleware } from '@ghostfolio/api/middlewares/html-template.middleware';
+import { PrecompressedAssetsMiddleware } from '@ghostfolio/api/middlewares/precompressed-assets.middleware';
 import { ConfigurationModule } from '@ghostfolio/api/services/configuration/configuration.module';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { CronModule } from '@ghostfolio/api/services/cron/cron.module';
@@ -203,6 +204,8 @@ import { UserModule } from './user/user.module';
 })
 export class AppModule implements NestModule {
   public configure(consumer: MiddlewareConsumer) {
-    consumer.apply(HtmlTemplateMiddleware).forRoutes('*wildcard');
+    consumer
+      .apply(PrecompressedAssetsMiddleware, HtmlTemplateMiddleware)
+      .forRoutes('*wildcard');
   }
 }
